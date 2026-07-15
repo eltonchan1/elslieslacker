@@ -1,0 +1,21 @@
+
+
+import { App } from "@slack/bolt";
+
+const app = new App({
+  token: process.env.SLACK_TOKEN,
+  appToken: process.env.SLACK_APP_TOKEN,
+  socketMode: true,
+});
+
+app.message(async (event) => { // the following code will run whenever the bot receives a message!
+    if (event.payload.subtype) return; // ignore special messages (someone joined a channel etc)
+    const message = event.payload;
+    console.log(message.user);
+    console.log(message.text);
+    if (event.payload.user !== 'U08261FLK2M') return; // ignore messages not by @user 
+
+    await event.say("hello world");
+})
+
+await app.start();
