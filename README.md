@@ -1,4 +1,9 @@
 # elslieslacker
+<br>
+elslieslacker is a selfbot written in typescript using bun and slack bolt
+it runs on a user account
+it has basic responses to certain words like "hi" and "meow"
+it can also play tic tac toe; by pinging it or saying its name then saying "tic tac toe", you can play tic tac toe with it, and it can detect if you or the bot won or if it was a draw
 
 To install dependencies:
 
