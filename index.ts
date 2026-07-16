@@ -96,8 +96,7 @@ app.message(async (event) => {
     const message = event.payload;
     const text = message.text ?? "";
     const game = games.get(message.thread_ts);
-    //if (message.user !== TARGET_USER) return;
-    if (text.toLowerCase().includes("tic tac toe") && (text.includes("<@U0BGUQPV3QF>"))) {
+    if (text.toLowerCase().includes("tic tac toe") && ((text.includes("elslieslacker")) || (text.includes("<@U0BGUQPV3QF>") || text.includes("elslie")))) {
         const newBoard = [
             ["  ", "  ", "  "],
             ["  ", "  ", "  "],
@@ -147,8 +146,29 @@ app.message(async (event) => {
             thread_ts: message.thread_ts ?? message.ts
         });
     }
-    if (text.toLowerCase().includes("hi")) {
-        await event.say("hi");
+    if (text.toLowerCase().includes("hi") && ((text.includes("elslieslacker")) || (text.includes("<@U0BGUQPV3QF>") || text.includes("elslie")))) {
+        await event.say({
+        text: "hi:colon3:",
+        thread_ts: message.ts,
+        });
+    }
+    if (text.toLowerCase().includes("are you ai") && ((text.includes("elslieslacker")) || (text.includes("<@U0BGUQPV3QF>") || text.includes("elslie")))) {
+        await event.say({
+        text: "im not ai:colon3:",
+        thread_ts: message.ts,
+        });
+    }
+    if (text.toLowerCase().includes("who made you") && ((text.includes("elslieslacker")) || (text.includes("<@U0BGUQPV3QF>") || text.includes("elslie")))) {
+        await event.say({
+        text: "<@U08261FLK2M>:colon3:",
+        thread_ts: message.ts,
+        });
+    }
+    if (text.toLowerCase().includes("meow") && ((text.includes("elslieslacker")) || (text.includes("<@U0BGUQPV3QF>") || text.includes("elslie")))) {
+        await event.say({
+        text: "mrrrp:colon3:",
+        thread_ts: message.ts,
+        });
     }
 });
 
@@ -209,11 +229,65 @@ app.action("first", async ({ ack, client, body }) => {
 
 app.action("second", async ({ ack, client, body }) => {
     await ack();
+
     if (!("message" in body) || !body.message || !body.channel) return;
-    await client.chat.postMessage({
+
+    const game = games.get(body.message.thread_ts ?? body.message.ts);
+
+    botMove(game);
+
+    await client.chat.update({
+        text: "would u like to go first or second\naight ill go first then",
         channel: body.channel.id,
-        text: "oki my turn",
+        ts: body.message.ts,
+        blocks: [
+            {
+                type: "section",
+                text: {
+                    type: "mrkdwn",
+                    text: "would u like to go first or second"
+                }
+            },
+            {
+                type: "section",
+                text: {
+                    type: "mrkdwn",
+                    text: "aight ill go first then"
+                }
+            },
+        ],
+    });
+
+    const boardMessage = await client.chat.postMessage({
+        text: "oki ur turn",
+        channel: body.channel.id,
         thread_ts: body.message.ts,
+        blocks: [
+            {
+                type: "section",
+                text: {
+                    type: "mrkdwn",
+                    text: "oki ur turn"
+                }
+            },
+            {
+                type: "section",
+                text: {
+                    type: "mrkdwn",
+                    text: `\`\`\`${generateBoard(game.board)}\`\`\``
+                }
+            },
+            ...generateButtons()
+        ],
+    });
+
+    games.set(boardMessage.ts, {
+        board: game.board,
+        turn: "player",
+        playerSymbol: ":3",
+        botSymbol: "XP",
+        over: false,
+        winner: ""
     });
 });
 
@@ -267,7 +341,7 @@ app.action(/^tic_move_/, async ({ ack, action, body, client }) => {
     if (game.winner === "bot") {
         result = "\nhaha i win XP";
     } else if (game.winner === "draw") {
-        result = "\nits a draw lets have rematch :3";
+        result = "\nits a draw lets have a rematch :3";
     }
     await client.chat.update({
         channel: body.channel!.id,
